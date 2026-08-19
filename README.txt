@@ -1,0 +1,1 @@
+Full UI preserved from original demo. Background recommendation logic uses only safety, serious cardiorespiratory concern, functional independence, and TUG time. Yes counts as concern; No/Not sure count as no concern for recommendation logic. TUG: >=30s -> 1A if cardiorespiratory concern else 1B; 20-29.999s -> 2; <20s -> 3. All supplied level exercise images are included.

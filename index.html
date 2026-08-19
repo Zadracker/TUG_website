@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0">
+<title>Multi-FrAME — Exercise Prescription Platform</title>
+<style>
+  :root{
+    --ink:#1c2b28;
+    --paper:#f6f4ee;
+    --panel:#ffffff;
+    --teal-900:#0f3d3a;
+    --teal-700:#17615c;
+    --teal-500:#238f83;
+    --teal-100:#e2f0ec;
+    --gold:#c98a2c;
+    --gold-100:#faedd4;
+    --red:#b3392f;
+    --red-100:#fbe4e1;
+    --amber:#b8811a;
+    --amber-100:#fbeed2;
+    --green:#3f7d3a;
+    --green-100:#e6f2e2;
+    --line:#d8d2c2;
+    --radius: 18px;
+    --shadow: 0 6px 24px rgba(15,61,58,0.08);
+    --serif: "Source Serif 4","Georgia",serif;
+    --sans: "Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  #app{max-width:520px;margin:0 auto;min-height:100vh;background:var(--paper);position:relative;padding-bottom:40px;}
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:16px 20px;background:var(--teal-900);color:#fff;
+    position:sticky;top:0;z-index:50;
+  }
+  .brandmark{display:flex;align-items:center;gap:10px;}
+  .brandmark .glyph{
+    width:34px;height:34px;border-radius:50%;
+    background:var(--gold);display:flex;align-items:center;justify-content:center;
+    font-family:var(--serif);font-weight:700;color:var(--teal-900);font-size:17px;
+  }
+  .brandname{font-family:var(--serif);font-size:19px;letter-spacing:.2px;}
+  .brandsub{font-size:11px;opacity:.75;letter-spacing:.5px;text-transform:uppercase;}
+  .langtoggle{
+    display:flex;background:rgba(255,255,255,.12);border-radius:999px;padding:3px;
+  }
+  .langtoggle button{
+    border:none;background:transparent;color:#fff;padding:7px 12px;border-radius:999px;
+    font-family:var(--sans);font-size:14px;cursor:pointer;font-weight:600;
+  }
+  .langtoggle button.active{background:var(--gold);color:var(--teal-900);}
+
+  .backrow{
+    display:flex;align-items:center;gap:10px;padding:14px 20px 0 20px;
+  }
+  .backbtn{
+    border:none;background:none;color:var(--teal-700);font-size:16px;font-weight:700;
+    cursor:pointer;display:flex;align-items:center;gap:6px;padding:8px 4px;
+  }
+  .backbtn:disabled{visibility:hidden;}
+  .progresswrap{flex:1;height:6px;background:var(--teal-100);border-radius:99px;overflow:hidden;}
+  .progressbar{height:100%;background:var(--gold);border-radius:99px;transition:width .35s ease;}
+  .steplabel{font-size:12px;color:var(--teal-700);font-weight:700;min-width:44px;text-align:right;}
+
+  /* ---------- Screen shell ---------- */
+  .screen{padding:22px 20px 10px 20px;animation:fadein .28s ease;}
+  @keyframes fadein{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+  .eyebrow{
+    font-size:12.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--gold);
+    font-weight:800;margin-bottom:6px;
+  }
+  h1.q{
+    font-family:var(--serif);font-size:26px;line-height:1.28;margin:0 0 10px 0;color:var(--teal-900);
+  }
+  p.help{font-size:16px;line-height:1.55;color:#3c4a47;margin:0 0 20px 0;}
+
+  /* ---------- Buttons ---------- */
+  .bigbtn{
+    width:100%;display:flex;align-items:center;gap:14px;
+    padding:20px 18px;margin-bottom:14px;border-radius:var(--radius);
+    border:2px solid var(--line);background:var(--panel);
+    font-family:var(--sans);font-size:18px;font-weight:700;color:var(--teal-900);
+    cursor:pointer;box-shadow:var(--shadow);text-align:left;
+    transition:transform .12s ease, border-color .12s ease, background .12s ease;
+  }
+  .bigbtn:active{transform:scale(.98);}
+  .bigbtn .ic{font-size:26px;flex-shrink:0;width:34px;text-align:center;}
+  .bigbtn.selected{border-color:var(--teal-500);background:var(--teal-100);}
+  .bigbtn small{display:block;font-weight:500;font-size:13.5px;color:#5c6b68;margin-top:2px;}
+
+  .choicerow{display:flex;gap:12px;margin-bottom:14px;}
+  .choicerow .bigbtn{margin-bottom:0;justify-content:center;text-align:center;}
+  .btn-yes.selected{border-color:var(--green);background:var(--green-100);}
+  .btn-no.selected{border-color:var(--teal-500);background:var(--teal-100);}
+  .btn-unsure.selected{border-color:var(--amber);background:var(--amber-100);}
+
+  .primary-cta{
+    width:100%;padding:19px;border-radius:var(--radius);border:none;
+    background:var(--teal-900);color:#fff;font-size:19px;font-weight:800;
+    font-family:var(--sans);cursor:pointer;box-shadow:0 8px 20px rgba(15,61,58,.25);
+    display:flex;align-items:center;justify-content:center;gap:10px;
+  }
+  .primary-cta:disabled{background:#b9c4c1;box-shadow:none;cursor:not-allowed;}
+  .primary-cta:active:not(:disabled){transform:scale(.985);}
+  .ghost-cta{
+    width:100%;padding:16px;border-radius:var(--radius);border:2px solid var(--teal-700);
+    background:transparent;color:var(--teal-700);font-size:17px;font-weight:700;
+    font-family:var(--sans);cursor:pointer;margin-top:10px;
+  }
+
+  .footer-cta{position:sticky;bottom:0;background:linear-gradient(to top,var(--paper) 60%,transparent);padding:16px 20px 6px 20px;}
+
+  /* ---------- Cards ---------- */
+  .card{
+    background:var(--panel);border-radius:var(--radius);padding:20px;
+    box-shadow:var(--shadow);margin-bottom:16px;border:1px solid var(--line);
+  }
+  .condcard{
+    display:flex;align-items:center;gap:14px;background:var(--panel);
+    border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px;
+  }
+  .condcard .ic{font-size:28px;width:36px;text-align:center;}
+  .condcard .lbl{flex:1;font-size:17px;font-weight:700;color:var(--teal-900);}
+  .yn{display:flex;gap:6px;}
+  .yn button{
+    border:2px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;
+    font-size:13px;font-weight:800;cursor:pointer;color:#556;
+  }
+  .yn button.on-yes{background:var(--green);border-color:var(--green);color:#fff;}
+  .yn button.on-no{background:var(--teal-700);border-color:var(--teal-700);color:#fff;}
+  .yn button.on-unsure{background:var(--amber);border-color:var(--amber);color:#fff;}
+
+  /* input */
+  .field{margin-bottom:18px;}
+  .field label{display:block;font-size:14px;font-weight:800;color:var(--teal-900);margin-bottom:8px;letter-spacing:.2px;}
+  .field input, .field select{
+    width:100%;padding:16px;border-radius:14px;border:2px solid var(--line);
+    font-size:19px;font-family:var(--sans);background:#fff;color:var(--ink);
+  }
+  .field input:focus, .field select:focus{outline:3px solid var(--gold-100);border-color:var(--gold);}
+  .unit{font-size:13px;color:#68766f;margin-top:5px;}
+
+  .bannerbox{
+    display:flex;gap:12px;align-items:flex-start;padding:16px;border-radius:16px;margin-bottom:18px;
+  }
+  .bannerbox .ic{font-size:24px;}
+  .bannerbox p{margin:0;font-size:15px;line-height:1.5;}
+  .banner-info{background:var(--teal-100);color:var(--teal-900);}
+  .banner-amber{background:var(--amber-100);color:#5c4308;}
+  .banner-red{background:var(--red-100);color:#5c1712;}
+
+  /* TUG pictorial */
+  .tugflow{display:flex;align-items:center;justify-content:space-between;margin:14px 0 20px 0;}
+  .tugstep{display:flex;flex-direction:column;align-items:center;font-size:22px;width:44px;}
+  .tugstep span{font-size:10px;color:#68766f;margin-top:4px;text-align:center;font-weight:700;}
+  .tugarrow{color:var(--gold);font-size:16px;}
+
+  /* result */
+  .levelhero{
+    text-align:center;padding:34px 20px;border-radius:22px;margin-bottom:20px;
+    background:radial-gradient(circle at 30% 20%, var(--teal-700), var(--teal-900));
+    color:#fff;box-shadow:var(--shadow);
+  }
+  .levelhero .eyebrow{color:var(--gold-100);}
+  .levelhero .big{font-family:var(--serif);font-size:46px;margin:6px 0;}
+  .levelhero p{opacity:.9;font-size:15px;margin:0;}
+
+  .listing-item{
+    display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);
+    border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow);
+  }
+  .listing-item .num{
+    width:38px;height:38px;border-radius:50%;background:var(--teal-100);color:var(--teal-900);
+    display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0;
+  }
+  .listing-item .body{flex:1;}
+  .listing-item .body b{display:block;font-size:16.5px;color:var(--teal-900);}
+  .listing-item .body span{font-size:13px;color:#68766f;}
+  .playbtn{
+    width:40px;height:40px;border-radius:50%;background:var(--gold);border:none;color:#fff;
+    font-size:16px;cursor:pointer;flex-shrink:0;
+  }
+  .donebox{
+    width:26px;height:26px;border-radius:8px;border:2px solid var(--line);cursor:pointer;
+    display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;background:#fff;
+  }
+  .donebox.checked{background:var(--green);border-color:var(--green);}
+
+  .home-tile{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+    background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px 10px;
+    box-shadow:var(--shadow);cursor:pointer;text-align:center;
+  }
+  .home-tile .ic{font-size:30px;}
+  .home-tile .lbl{font-weight:800;font-size:14.5px;color:var(--teal-900);line-height:1.3;}
+  .home-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:6px;}
+
+  .badge{
+    display:inline-block;font-size:11px;font-weight:800;letter-spacing:.5px;
+    padding:4px 10px;border-radius:99px;text-transform:uppercase;
+  }
+  .badge-green{background:var(--green-100);color:var(--green);}
+  .badge-amber{background:var(--amber-100);color:var(--amber);}
+  .badge-red{background:var(--red-100);color:var(--red);}
+
+  .kv{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed var(--line);font-size:15px;}
+  .kv:last-child{border-bottom:none;}
+  .kv b{color:var(--teal-900);}
+
+  .disclaimer{
+    font-size:12px;color:#7b8a85;text-align:center;padding:18px 24px 6px 24px;line-height:1.6;
+  }
+
+  .exercise-media{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+  .exercise-media img{width:96px;height:72px;object-fit:contain;border-radius:10px;border:1px solid var(--line);background:#f7faf8;padding:3px;}
+  .hidden{display:none !important;}
+
+  .audiobtn{
+    display:inline-flex;align-items:center;gap:6px;background:var(--gold-100);color:#7a5615;
+    border:none;border-radius:99px;padding:9px 14px;font-weight:800;font-size:13.5px;cursor:pointer;margin-bottom:14px;
+  }
+
+  .chip-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;}
+  .chip{
+    padding:9px 14px;border-radius:99px;border:2px solid var(--line);background:#fff;
+    font-size:13.5px;font-weight:700;cursor:pointer;color:var(--teal-900);
+  }
+  .chip.active{background:var(--teal-900);border-color:var(--teal-900);color:#fff;}
+
+  .center-note{text-align:center;color:#68766f;font-size:13px;margin-top:6px;}
+
+  @media (min-width:540px){
+    #app{margin-top:24px;margin-bottom:24px;border-radius:28px;box-shadow:0 30px 60px rgba(15,61,58,.18);overflow:hidden;}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div class="topbar">
+    <div class="brandmark">
+      <div class="glyph">M</div>
+      <div>
+        <div class="brandname">Multi-FrAME</div>
+        <div class="brandsub" data-i="brandsub">Exercise Prescription</div>
+      </div>
+    </div>
+    <div class="langtoggle">
+      <button id="lang-en" class="active" onclick="setLang('en')">EN</button>
+      <button id="lang-or" onclick="setLang('or')">ଓଡ଼ିଆ</button>
+    </div>
+  </div>
+
+  <div class="backrow" id="backrow">
+    <button class="backbtn" id="backBtn" onclick="goBack()">←</button>
+    <div class="progresswrap"><div class="progressbar" id="progressbar" style="width:0%"></div></div>
+    <div class="steplabel" id="steplabel"></div>
+  </div>
+
+  <div id="screenRoot"></div>
+
+  <div class="disclaimer" data-i="disclaimer">
+    This tool supports — but does not replace — assessment by a qualified doctor or physiotherapist. Configurable clinical thresholds shown here are placeholders pending approval by the Multi‑FrAME clinical team.
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   MULTI-FRAME — DEMO CLINICAL WORKFLOW PROTOTYPE
+   NOTE: TUG thresholds, MAQ-PC disease list, cardiovascular criteria and
+   exercise content below are ILLUSTRATIVE PLACEHOLDERS only, structured so
+   the real Multi-FrAME Clinical Algorithm Specification + Exercise Content
+   Catalogue can be dropped in without changing the UI/engine shape.
+   ========================================================================= */
+
+const STR = {
+  en: {
+    brandsub: "Exercise Prescription",
+    disclaimer: "This tool supports — but does not replace — assessment by a qualified doctor or physiotherapist. Configurable clinical thresholds shown here are placeholders pending approval by the Multi‑FrAME clinical team.",
+    step: n=>`Step ${n} of ${TOTAL_STEPS}`,
+    welcome_eyebrow: "Welcome",
+    welcome_q: "Who are you today?",
+    welcome_help: "Choose the option that best describes you, so we can show you the right screens.",
+    role_older: "I am an older adult",
+    role_older_sub: "Check my exercise level",
+    role_caregiver: "I am a caregiver",
+    role_caregiver_sub: "Assessing on behalf of someone",
+    role_hcp: "I am a healthcare professional",
+    role_hcp_sub: "Assess, verify, prescribe",
+    role_research: "I am a researcher / admin",
+    role_research_sub: "View aggregate programme data",
+    profile_eyebrow: "Basic details",
+    profile_q: "Tell us about yourself",
+    profile_help: "Just a few details — we only ask what we need.",
+    lbl_name: "Name or preferred identifier (optional)",
+    lbl_age: "Age (years)",
+    lbl_sex: "Sex",
+    lbl_height: "Height (cm)",
+    lbl_weight: "Weight (kg)",
+    sex_m: "Male", sex_f: "Female", sex_o: "Other",
+    continue: "Continue",
+    ineligible_title: "Not eligible yet",
+    ineligible_body: "This programme is currently designed for adults aged 60 years and above. Please consult a healthcare professional for an appropriate exercise programme.",
+    safety_eyebrow: "Safety screening",
+    safety_q: "Please answer honestly",
+    safety_help: "These questions help us know it's safe to continue.",
+    s1: "Are you having chest pain right now?",
+    s2: "Are you severely short of breath at rest?",
+    s3: "Have you fainted or nearly fainted recently?",
+    s4: "Do you currently feel severely dizzy or unwell?",
+    s5: "Do you have a recent injury or severe pain that prevents safe movement?",
+    yes: "Yes", no: "No", unsure: "Not sure",
+    red_title: "Please stop",
+    red_body: "Based on your answers, it may not be safe to start the exercise programme without a healthcare assessment first.",
+    red_action_patient: "Please speak with a doctor or physiotherapist before beginning any exercise.",
+    red_action_hcp: "Refer to Medical Officer / Physiotherapist for clinical assessment before prescribing.",
+    cond_eyebrow: "Health conditions",
+    cond_q: "Do you have any of these conditions?",
+    cond_help: "Tap Yes, No, or Not Sure for each one. This is based on the MAQ‑PC questionnaire.",
+    cond_htn: "High blood pressure", cond_dm: "Diabetes", cond_heart: "Heart disease",
+    cond_stroke: "Stroke", cond_resp: "Chronic lung disease", cond_kidney: "Kidney disease",
+    cond_arth: "Arthritis / joint pain", cond_cancer: "Cancer", cond_dep: "Low mood / depression",
+    unsure_note: "Please speak to a healthcare professional about this condition before continuing.",
+    cardiac_eyebrow: "Cardiovascular check",
+    cardiac_q: "Any heart-related concerns?",
+    cardiac_help: "This helps make sure your exercise plan is safe for your heart.",
+    card_mi: "Previous heart attack", card_hf: "Heart failure", card_angina: "Angina / chest pain on exertion",
+    card_arrhythmia: "Irregular heartbeat", card_other: "Other heart condition",
+    tug_intro_eyebrow: "Functional mobility",
+    tug_intro_q: "The Timed Up and Go test",
+    tug_intro_help: "This simple test measures how easily you move. Watch the steps below, then get ready.",
+    tug1:"Sit", tug2:"Stand", tug3:"Walk 3m", tug4:"Turn", tug5:"Sit back down",
+    tug_supervise_title: "Do this only with someone nearby",
+    tug_supervise_body: "We recommend having another person close by, especially if you've had a fall recently, feel unsteady, or use a walking aid.",
+    ready: "I am ready", need_help: "I need help",
+    tug_enter_eyebrow: "Functional mobility",
+    tug_enter_q: "Enter your TUG time",
+    tug_enter_help: "Time how long it takes to complete the full sequence, in seconds.",
+    lbl_tug: "TUG time (seconds)",
+    processing_title: "Applying the Multi-FrAME algorithm…",
+    processing_sub: "Checking safety status, multimorbidity, cardiovascular findings and functional mobility.",
+    result_eyebrow: "Your result",
+    result_title: "Your Multi-FrAME Exercise Level",
+    result_help: "Your recommended programme is shown below.",
+    start_exercises: "Start today's exercises",
+    view_exercises: "View exercise list",
+    show_hcp: "Show a healthcare professional",
+    hcp_result_title: "Clinical summary",
+    reason_title: "Reason for classification",
+    override_btn: "Modify / override level",
+    accept_btn: "Accept recommendation",
+    override_reason_title: "Reason for override",
+    programme_eyebrow: "Today's programme",
+    programme_q: "Your Exercises",
+    warmup: "Warm-up", strength: "Strengthening", balance: "Balance",
+    stretch: "Stretching", aerobic: "Aerobic activity", cooldown: "Cool-down",
+    listen: "Listen", watch: "Watch", completed: "Completed",
+    home_eyebrow: "Welcome back",
+    home_q: "What would you like to do?",
+    home_check: "Check my exercise level",
+    home_myex: "My exercises",
+    home_progress: "My progress",
+    home_hcp: "Healthcare professional",
+    finish_title: "Nicely done",
+    finish_body: "You've reviewed today's programme. Keep going at your own pace, and stop if anything doesn't feel right.",
+    back_home: "Back to home",
+    functional_independence_q: "Are you independently mobile and able to get in and out of a chair without assistance?",
+    age_label: "Age", sex_label: "Sex", height_label: "Height", weight_label: "Weight", bmi_label: "BMI", tug_label: "TUG",
+    cardiorespiratory_label: "Cardiorespiratory concern", independent_mobility_label: "Independent mobility", algorithm_version_label: "Algorithm version",
+    classification_label: "Classification", cardiorespiratory_criterion_label: "Cardiorespiratory criterion", functional_independence_label: "Functional independence",
+    override_prompt: "Reason for override (e.g. Recent clinical deterioration, New cardiovascular symptoms, Physiotherapist recommendation):",
+    override_level_prompt: "Override to which level? (1A / 1B / 2 / 3)",
+    recommendation_logged: "Recommendation accepted and logged (demo).",
+    progress_level: "Level", latest_tug: "TUG (latest)", exercises_today: "Exercises completed today",
+    level_1a_blurb: n=>`TUG ${n}s is ≥30 seconds and a cardiorespiratory concern was identified. The Level 1A programme is recommended.`,
+    level_1b_blurb: n=>`TUG ${n}s is ≥30 seconds and no cardiorespiratory concern was identified. The Level 1B programme is recommended.`,
+    level_2_blurb: n=>`TUG ${n}s is between 20 and 29 seconds. The Level 2 programme is recommended.`,
+    level_3_blurb: n=>`TUG ${n}s is below 20 seconds. The Level 3 programme is recommended.`,
+    professional_review_title: "Professional review recommended",
+    professional_review_body: "Your answers suggest a healthcare professional should review your assessment before you begin a structured exercise programme.",
+  },
+  or: {
+    brandsub: "ବ୍ୟାୟାମ ପ୍ରେସକ୍ରିପସନ",
+    disclaimer: "ଏହି ଉପକରଣ ଡାକ୍ତର କିମ୍ବା ଫିଜିଓଥେରାପିଷ୍ଟଙ୍କ ମୂଲ୍ୟାୟନକୁ ବଦଳାଏ ନାହିଁ, ସହଯୋଗ କରେ। ଏଠାରେ ଥିବା ମାନଦଣ୍ଡ ଉଦାହରଣ ମାତ୍ର, କ୍ଲିନିକାଲ୍ ଦଳଙ୍କ ଅନୁମୋଦନ ପାଇଁ ଅପେକ୍ଷାରେ ଅଛି।",
+    step: n=>`ପାଦାପ ${n} / ${TOTAL_STEPS}`,
+    welcome_eyebrow: "ସ୍ୱାଗତ",
+    welcome_q: "ଆଜି ଆପଣ କିଏ?",
+    welcome_help: "ଆପଣଙ୍କୁ ସଠିକ୍ ସ୍କ୍ରିନ୍ ଦେଖାଇବା ପାଇଁ ଏକ ବିକଳ୍ପ ବାଛନ୍ତୁ।",
+    role_older: "ମୁଁ ଜଣେ ବୟସ୍କ ବ୍ୟକ୍ତି",
+    role_older_sub: "ମୋର ବ୍ୟାୟାମ ସ୍ତର ଯାଞ୍ଚ କରନ୍ତୁ",
+    role_caregiver: "ମୁଁ ଜଣେ ଯତ୍ନକାରୀ",
+    role_caregiver_sub: "କାହା ପକ୍ଷରୁ ମୂଲ୍ୟାୟନ କରୁଛି",
+    role_hcp: "ମୁଁ ଜଣେ ସ୍ୱାସ୍ଥ୍ୟ ପେସାଦାର",
+    role_hcp_sub: "ମୂଲ୍ୟାୟନ, ଯାଞ୍ଚ, ପ୍ରେସକ୍ରାଇବ୍",
+    role_research: "ମୁଁ ଜଣେ ଗବେଷକ / ପ୍ରଶାସକ",
+    role_research_sub: "ସାମଗ୍ରିକ ତଥ୍ୟ ଦେଖନ୍ତୁ",
+    profile_eyebrow: "ମୌଳିକ ବିବରଣୀ",
+    profile_q: "ଆପଣଙ୍କ ବିଷୟରେ କୁହନ୍ତୁ",
+    profile_help: "କେବଳ କିଛି ବିବରଣୀ ଆବଶ୍ୟକ।",
+    lbl_name: "ନାମ (ଇଚ୍ଛାଧୀନ)",
+    lbl_age: "ବୟସ (ବର୍ଷ)",
+    lbl_sex: "ଲିଙ୍ଗ",
+    lbl_height: "ଉଚ୍ଚତା (ସେମି)",
+    lbl_weight: "ଓଜନ (କେଜି)",
+    sex_m: "ପୁରୁଷ", sex_f: "ମହିଳା", sex_o: "ଅନ୍ୟ",
+    continue: "ଆଗକୁ ବଢ଼ନ୍ତୁ",
+    ineligible_title: "ବର୍ତ୍ତମାନ ଯୋଗ୍ୟ ନୁହେଁ",
+    ineligible_body: "ଏହି କାର୍ଯ୍ୟକ୍ରମ ୬୦ ବର୍ଷରୁ ଅଧିକ ବୟସ୍କଙ୍କ ପାଇଁ। ଦୟାକରି ଡାକ୍ତରଙ୍କ ପରାମର୍ଶ ନିଅନ୍ତୁ।",
+    safety_eyebrow: "ସୁରକ୍ଷା ଯାଞ୍ଚ",
+    safety_q: "ଦୟାକରି ସତ ଉତ୍ତର ଦିଅନ୍ତୁ",
+    safety_help: "ଏହି ପ୍ରଶ୍ନଗୁଡ଼ିକ ଆମକୁ ସୁରକ୍ଷା ଜାଣିବାରେ ସାହାଯ୍ୟ କରେ।",
+    s1: "ଏବେ ଛାତିରେ ଯନ୍ତ୍ରଣା ହେଉଛି କି?",
+    s2: "ବିଶ୍ରାମରେ ଥିବାବେଳେ ଅତ୍ୟଧିକ ନିଶ୍ୱାସ କଷ୍ଟ ହେଉଛି କି?",
+    s3: "ନିକଟରେ ମୂର୍ଚ୍ଛିତ ହୋଇଛନ୍ତି କି?",
+    s4: "ବର୍ତ୍ତମାନ ଅତ୍ୟଧିକ ମୁଣ୍ଡ ବୁଲାଉଛି କି ଅସୁସ୍ଥ ଲାଗୁଛି କି?",
+    s5: "ନିରାପଦ ଚଳାଚଳକୁ ବାଧା ଦେଉଥିବା ଆଘାତ କିମ୍ବା ଯନ୍ତ୍ରଣା ଅଛି କି?",
+    yes: "ହଁ", no: "ନାହିଁ", unsure: "ନିଶ୍ଚିତ ନୁହେଁ",
+    red_title: "ଦୟାକରି ଅଟକନ୍ତୁ",
+    red_body: "ଆପଣଙ୍କ ଉତ୍ତର ଅନୁସାରେ, ସ୍ୱାସ୍ଥ୍ୟ ମୂଲ୍ୟାୟନ ବିନା ବ୍ୟାୟାମ ଆରମ୍ଭ କରିବା ସୁରକ୍ଷିତ ନୋହେଇପାରେ।",
+    red_action_patient: "ଦୟାକରି ବ୍ୟାୟାମ ଆରମ୍ଭ କରିବା ପୂର୍ବରୁ ଡାକ୍ତର କିମ୍ବା ଫିଜିଓଥେରାପିଷ୍ଟଙ୍କ ସହ କଥାବାର୍ତ୍ତା କରନ୍ତୁ।",
+    red_action_hcp: "କ୍ଲିନିକାଲ୍ ମୂଲ୍ୟାୟନ ପାଇଁ ଡାକ୍ତର/ଫିଜିଓଥେରାପିଷ୍ଟଙ୍କ ନିକଟକୁ ପଠାନ୍ତୁ।",
+    cond_eyebrow: "ସ୍ୱାସ୍ଥ୍ୟ ଅବସ୍ଥା",
+    cond_q: "ଆପଣଙ୍କର ଏଇଥିମଧ୍ୟରୁ କୌଣସି ଅଛି କି?",
+    cond_help: "ପ୍ରତ୍ୟେକ ପାଇଁ ହଁ, ନାହିଁ, କିମ୍ବା ନିଶ୍ଚିତ ନୁହେଁ ଦବାନ୍ତୁ।",
+    cond_htn: "ଉଚ୍ଚ ରକ୍ତଚାପ", cond_dm: "ମଧୁମେହ", cond_heart: "ହୃଦ୍ ରୋଗ",
+    cond_stroke: "ପକ୍ଷାଘାତ", cond_resp: "ଫୁସଫୁସ ରୋଗ", cond_kidney: "କିଡନୀ ରୋଗ",
+    cond_arth: "ଗଣ୍ଠି ଯନ୍ତ୍ରଣା", cond_cancer: "କର୍କଟ", cond_dep: "ମନ ଖରାପ / ଅବସାଦ",
+    unsure_note: "ଦୟାକରି ଆଗକୁ ବଢ଼ିବା ପୂର୍ବରୁ ସ୍ୱାସ୍ଥ୍ୟ ପେସାଦାରଙ୍କ ସହ କଥାବାର୍ତ୍ତା କରନ୍ତୁ।",
+    cardiac_eyebrow: "ହୃଦ୍ ଯାଞ୍ଚ",
+    cardiac_q: "ହୃଦୟ ସମ୍ବନ୍ଧୀୟ କୌଣସି ଚିନ୍ତା?",
+    cardiac_help: "ଏହା ଆପଣଙ୍କ ହୃଦୟ ପାଇଁ ବ୍ୟାୟାମ ସୁରକ୍ଷିତ ରଖିବାରେ ସାହାଯ୍ୟ କରେ।",
+    card_mi: "ପୂର୍ବ ହୃଦଘାତ", card_hf: "ହୃଦ୍ ବିଫଳତା", card_angina: "ଆଙ୍ଗାଇନା",
+    card_arrhythmia: "ଅନିୟମିତ ହୃଦ୍ ସ୍ପନ୍ଦନ", card_other: "ଅନ୍ୟ ହୃଦ୍ ରୋଗ",
+    tug_intro_eyebrow: "ଚଳନ କ୍ଷମତା",
+    tug_intro_q: "ଟାଇମ୍ଡ୍ ଅପ୍ ଆଣ୍ଡ୍ ଗୋ ପରୀକ୍ଷା",
+    tug_intro_help: "ଏହା ଏକ ସରଳ ପରୀକ୍ଷା। ନିମ୍ନ ପାଦାପଗୁଡ଼ିକ ଦେଖନ୍ତୁ, ତାପରେ ପ୍ରସ୍ତୁତ ହୁଅନ୍ତୁ।",
+    tug1:"ବସନ୍ତୁ", tug2:"ଠିଆ ହୁଅନ୍ତୁ", tug3:"୩ମି ଚାଲନ୍ତୁ", tug4:"ଘୁରନ୍ତୁ", tug5:"ପୁଣି ବସନ୍ତୁ",
+    tug_supervise_title: "କାହା ପାଖରେ ଥାଇ ଏହା କରନ୍ତୁ",
+    tug_supervise_body: "ଆମେ ଅନୁରୋଧ କରୁଛୁ ଅନ୍ୟ ଜଣେ ପାଖରେ ରୁହନ୍ତୁ, ବିଶେଷତଃ ଯଦି ଆପଣ ପଡ଼ିଯାଇଛନ୍ତି କିମ୍ବା ଅସ୍ଥିର ଅନୁଭବ କରନ୍ତି।",
+    ready: "ମୁଁ ପ୍ରସ୍ତୁତ", need_help: "ମୋର ସାହାଯ୍ୟ ଦରକାର",
+    tug_enter_eyebrow: "ଚଳନ କ୍ଷମତା",
+    tug_enter_q: "ଆପଣଙ୍କ TUG ସମୟ ଲେଖନ୍ତୁ",
+    tug_enter_help: "ସେକେଣ୍ଡରେ ସମୟ ଲେଖନ୍ତୁ।",
+    lbl_tug: "TUG ସମୟ (ସେକେଣ୍ଡ)",
+    processing_title: "Multi-FrAME ଆଲଗୋରିଦମ୍ ପ୍ରୟୋଗ ହେଉଛି…",
+    processing_sub: "ସୁରକ୍ଷା, ବହୁରୋଗ, ହୃଦ୍ ଅବସ୍ଥା ଏବଂ ଚଳନ କ୍ଷମତା ଯାଞ୍ଚ ହେଉଛି।",
+    result_eyebrow: "ଆପଣଙ୍କ ଫଳାଫଳ",
+    result_title: "ଆପଣଙ୍କ Multi-FrAME ବ୍ୟାୟାମ ସ୍ତର",
+    result_help: "ନିମ୍ନରେ ଆପଣଙ୍କ ପାଇଁ ପ୍ରସ୍ତାବିତ କାର୍ଯ୍ୟକ୍ରମ ଅଛି।",
+    start_exercises: "ଆଜିର ବ୍ୟାୟାମ ଆରମ୍ଭ କରନ୍ତୁ",
+    view_exercises: "ବ୍ୟାୟାମ ତାଲିକା ଦେଖନ୍ତୁ",
+    show_hcp: "ସ୍ୱାସ୍ଥ୍ୟ ପେସାଦାରଙ୍କୁ ଦେଖାନ୍ତୁ",
+    hcp_result_title: "କ୍ଲିନିକାଲ୍ ସାରାଂଶ",
+    reason_title: "ବର୍ଗୀକରଣର କାରଣ",
+    override_btn: "ସ୍ତର ପରିବର୍ତ୍ତନ କରନ୍ତୁ",
+    accept_btn: "ସୁପାରିଶ ଗ୍ରହଣ କରନ୍ତୁ",
+    override_reason_title: "ପରିବର୍ତ୍ତନର କାରଣ",
+    programme_eyebrow: "ଆଜିର କାର୍ଯ୍ୟକ୍ରମ",
+    programme_q: "ଆପଣଙ୍କ ବ୍ୟାୟାମ",
+    warmup: "ୱାର୍ମ-ଅପ", strength: "ଶକ୍ତି", balance: "ସନ୍ତୁଳନ",
+    stretch: "ଷ୍ଟ୍ରେଚିଂ", aerobic: "ଏରୋବିକ୍", cooldown: "କୁଲ୍-ଡାଉନ୍",
+    listen: "ଶୁଣନ୍ତୁ", watch: "ଦେଖନ୍ତୁ", completed: "ସମ୍ପୂର୍ଣ୍ଣ",
+    home_eyebrow: "ପୁଣି ସ୍ୱାଗତ",
+    home_q: "ଆପଣ କଣ କରିବାକୁ ଚାହାଁନ୍ତି?",
+    home_check: "ମୋର ବ୍ୟାୟାମ ସ୍ତର ଯାଞ୍ଚ କରନ୍ତୁ",
+    home_myex: "ମୋର ବ୍ୟାୟାମ",
+    home_progress: "ମୋର ପ୍ରଗତି",
+    home_hcp: "ସ୍ୱାସ୍ଥ୍ୟ ପେସାଦାର",
+    finish_title: "ବହୁତ ଭଲ",
+    finish_body: "ଆପଣ ଆଜିର କାର୍ଯ୍ୟକ୍ରମ ସମୀକ୍ଷା କରିଛନ୍ତି। ନିଜ ଗତିରେ ଚାଲନ୍ତୁ।",
+    back_home: "ହୋମକୁ ଫେରନ୍ତୁ",
+    functional_independence_q: "ଆପଣ ସ୍ୱାଧୀନ ଭାବରେ ଚଳାଚଳ କରିପାରନ୍ତି ଏବଂ ସାହାଯ୍ୟ ବିନା ଚେୟାରରେ ବସିବା ଓ ଉଠିବା କରିପାରନ୍ତି କି?",
+    age_label: "ବୟସ", sex_label: "ଲିଙ୍ଗ", height_label: "ଉଚ୍ଚତା", weight_label: "ଓଜନ", bmi_label: "BMI", tug_label: "TUG",
+    cardiorespiratory_label: "ହୃଦୟ ଓ ଶ୍ୱାସକ୍ରିୟା ସମ୍ବନ୍ଧୀୟ ଚିନ୍ତା", independent_mobility_label: "ସ୍ୱାଧୀନ ଚଳାଚଳ", algorithm_version_label: "ଆଲଗୋରିଦମ୍ ସଂସ୍କରଣ",
+    classification_label: "ବର୍ଗୀକରଣ", cardiorespiratory_criterion_label: "ହୃଦୟ ଓ ଶ୍ୱାସକ୍ରିୟା ମାନଦଣ୍ଡ", functional_independence_label: "ସ୍ୱାଧୀନ ଚଳାଚଳ",
+    override_prompt: "ପରିବର୍ତ୍ତନର କାରଣ (ଉଦାହରଣ: ନିକଟରେ ଅବସ୍ଥା ଖରାପ ହେବା, ନୂତନ ହୃଦ୍ରୋଗ ସମ୍ବନ୍ଧୀୟ ଲକ୍ଷଣ, ଫିଜିଓଥେରାପିଷ୍ଟଙ୍କ ସୁପାରିଶ):",
+    override_level_prompt: "କେଉଁ ସ୍ତରକୁ ପରିବର୍ତ୍ତନ କରିବେ? (1A / 1B / 2 / 3)",
+    recommendation_logged: "ସୁପାରିଶ ଗ୍ରହଣ କରାଗଲା ଏବଂ ଡେମୋରେ ଲଗ୍ କରାଗଲା।",
+    progress_level: "ସ୍ତର", latest_tug: "TUG (ସର୍ବଶେଷ)", exercises_today: "ଆଜି ସମ୍ପୂର୍ଣ୍ଣ ହୋଇଥିବା ବ୍ୟାୟାମ",
+    level_1a_blurb: n=>`TUG ${n} ସେକେଣ୍ଡ — ୩୦ ସେକେଣ୍ଡ କିମ୍ବା ଅଧିକ ଏବଂ ହୃଦୟ/ଶ୍ୱାସକ୍ରିୟା ସମ୍ବନ୍ଧୀୟ ଚିନ୍ତା ଚିହ୍ନଟ ହୋଇଛି। Level 1A କାର୍ଯ୍ୟକ୍ରମ ସୁପାରିଶ କରାଯାଉଛି।`,
+    level_1b_blurb: n=>`TUG ${n} ସେକେଣ୍ଡ — ୩୦ ସେକେଣ୍ଡ କିମ୍ବା ଅଧିକ ଏବଂ ହୃଦୟ/ଶ୍ୱାସକ୍ରିୟା ସମ୍ବନ୍ଧୀୟ ଚିନ୍ତା ଚିହ୍ନଟ ହୋଇନାହିଁ। Level 1B କାର୍ଯ୍ୟକ୍ରମ ସୁପାରିଶ କରାଯାଉଛି।`,
+    level_2_blurb: n=>`TUG ${n} ସେକେଣ୍ଡ — ୨୦ ରୁ ୨୯ ସେକେଣ୍ଡ ମଧ୍ୟରେ। Level 2 କାର୍ଯ୍ୟକ୍ରମ ସୁପାରିଶ କରାଯାଉଛି।`,
+    level_3_blurb: n=>`TUG ${n} ସେକେଣ୍ଡ — ୨୦ ସେକେଣ୍ଡରୁ କମ୍। Level 3 କାର୍ଯ୍ୟକ୍ରମ ସୁପାରିଶ କରାଯାଉଛି।`,
+    professional_review_title: "ପେସାଦାର ସମୀକ୍ଷା ସୁପାରିଶ",
+    professional_review_body: "ଆପଣଙ୍କ ଉତ୍ତର ଅନୁସାରେ, ଗଠିତ ବ୍ୟାୟାମ ଆରମ୍ଭ କରିବା ପୂର୍ବରୁ ସ୍ୱାସ୍ଥ୍ୟ ପେସାଦାର ସମୀକ୍ଷା ଆବଶ୍ୟକ।",
+  }
+};
+
+let lang = 'en';
+function t(key, ...args){
+  const v = STR[lang][key] ?? STR.en[key] ?? key;
+  return typeof v === 'function' ? v(...args) : v;
+}
+const EX_OR = {
+  "Deep Breathing exercise":"ଗଭୀର ଶ୍ୱାସ ଅଭ୍ୟାସ",
+  "Arm circles":"ବାହୁ ଘୂରାଇବା",
+  "Glute Bridge":"ଗ୍ଲୁଟ୍ ବ୍ରିଜ୍",
+  "Back Extension":"ପିଠି ପ୍ରସାରଣ",
+  "Seated knee straightening (knee extension)":"ବସି କରାଯାଉଥିବା ହାମ୍ଷ୍ଟ୍ରିଙ୍ଗ୍ ସିଧା କରିବା (ହାଟୁ ପ୍ରସାରଣ)",
+  "Breathing exercise":"ଶ୍ୱାସ ଅଭ୍ୟାସ",
+  "Neck stretch (Side)":"ଗଳା ଷ୍ଟ୍ରେଚ୍ (ପାର୍ଶ୍ୱ)",
+  "Neck stretch (Diagonally looking towards the same side)":"ଗଳା ଷ୍ଟ୍ରେଚ୍ (ସେହି ପାର୍ଶ୍ୱକୁ ତିର୍ଛା ଦେଖିବା)",
+  "Hamstring, TA, and lower back stretch":"ହାମ୍ଷ୍ଟ୍ରିଙ୍ଗ୍, TA ଏବଂ ତଳ ପିଠି ଷ୍ଟ୍ରେଚ୍",
+  "Hamstring, TA and lower back stretch":"ହାମ୍ଷ୍ଟ୍ରିଙ୍ଗ୍, TA ଏବଂ ତଳ ପିଠି ଷ୍ଟ୍ରେଚ୍",
+  "Knee to opposite shoulder (Hip, ITB, piriformis) stretch":"ହାଟୁକୁ ବିପରୀତ କାନ୍ଧ ଦିଗକୁ ଟାଣିବା (ହିପ୍, ITB, ପିରିଫର୍ମିସ୍) ଷ୍ଟ୍ରେଚ୍",
+  "Wrist stretch":"କଳାଇ ଷ୍ଟ୍ରେଚ୍",
+  "Normal pace walking":"ସାଧାରଣ ଗତିରେ ଚାଲିବା",
+  "Static Back Extension":"ସ୍ଥିର ପିଠି ପ୍ରସାରଣ",
+  "Small squats":"ଛୋଟ ସ୍କୁଆଟ୍",
+  "Back leg raises":"ପଛକୁ ପାଦ ଉଠାଇବା",
+  "Toe standing":"ପାଦର ଆଙ୍ଗୁଠି ଉପରେ ଠିଆ ହେବା",
+  "Normal walking with an assistive device":"ସହାୟକ ଉପକରଣ ସହ ସାଧାରଣ ଚାଲିବା",
+  "Normal walking without an assistive device":"ସହାୟକ ଉପକରଣ ବିନା ସାଧାରଣ ଚାଲିବା",
+  "March in place":"ସ୍ଥାନରେ ମାର୍ଚ୍ଚ କରିବା",
+  "Sit to Stand":"ବସିବାରୁ ଠିଆ ହେବା",
+  "Bicep curls":"ବାଇସେପ୍ କର୍ଲ୍",
+  "Single Limb Stance with Arm raise":"ବାହୁ ଉଠାଇ ଏକ ପାଦରେ ଠିଆ ହେବା",
+  "2-point kneel":"୨-ପଏଣ୍ଟ୍ ନିଲିଙ୍ଗ୍",
+  "Quadriceps stretch same stretch in prone lying":"କ୍ୱାଡ୍ରିସେପ୍ସ ଷ୍ଟ୍ରେଚ୍ (ପେଟ ତଳେ ଶୋଇ କରାଯାଉଥିବା)",
+  "Chest & shoulder stretch":"ଛାତି ଓ କାନ୍ଧ ଷ୍ଟ୍ରେଚ୍",
+  "Normal walking — warm-up":"ସାଧାରଣ ଚାଲିବା — ୱାର୍ମ-ଅପ୍",
+  "Brisk walking":"ଦ୍ରୁତ ଗତିରେ ଚାଲିବା",
+  "Normal walking — cool-down":"ସାଧାରଣ ଚାଲିବା — କୁଲ୍-ଡାଉନ୍",
+  "Jog or march in place":"ସ୍ଥାନରେ ଜଗ୍ କିମ୍ବା ମାର୍ଚ୍ଚ କରିବା",
+  "Punching":"ପଞ୍ଚିଂ",
+  "Basic Squat":"ମୌଳିକ ସ୍କୁଆଟ୍",
+  "Shoulder Overhead Press":"କାନ୍ଧ ଉପରକୁ ପ୍ରେସ୍",
+  "Tree pose (Single leg balance)":"ଟ୍ରି ପୋଜ୍ (ଏକ ପାଦର ସନ୍ତୁଳନ)",
+  "Forward Step up":"ଆଗକୁ ଷ୍ଟେପ୍-ଅପ୍",
+  "Single-leg bridge":"ଏକ ପାଦର ବ୍ରିଜ୍"
+};
+const SET_OR = {
+  "30 seconds":"୩୦ ସେକେଣ୍ଡ", "30 seconds · 8–12 reps":"୩୦ ସେକେଣ୍ଡ · ୮–୧୨ ଥର",
+  "8–12 reps/set · 1–2×/day · 2×/week":"ପ୍ରତି ସେଟ୍ ୮–୧୨ ଥର · ଦିନକୁ ୧–୨ ଥର · ସପ୍ତାହକୁ ୨ ଥର",
+  "8–12 reps · hold 3 breaths":"୮–୧୨ ଥର · ୩ ଥର ଶ୍ୱାସ ପର୍ଯ୍ୟନ୍ତ ଧରନ୍ତୁ",
+  "8–12 reps":"୮–୧୨ ଥର", "10 breaths":"୧୦ ଥର ଶ୍ୱାସ",
+  "15–30 sec · 1–2× each side":"୧୫–୩୦ ସେକେଣ୍ଡ · ପ୍ରତ୍ୟେକ ପାର୍ଶ୍ୱରେ ୧–୨ ଥର",
+  "15–30 sec · 1–2× per leg":"୧୫–୩୦ ସେକେଣ୍ଡ · ପ୍ରତ୍ୟେକ ପାଦରେ ୧–୨ ଥର", "15–30 sec · 1–2×":"୧୫–୩୦ ସେକେଣ୍ଡ · ୧–୨ ଥର",
+  "15–20 min/day · at least 3 days/week":"ଦିନକୁ ୧୫–୨୦ ମିନିଟ୍ · ସପ୍ତାହକୁ ଅତି କମରେ ୩ ଦିନ",
+  "8–12 reps · 2 sets/day · 2 days/week":"୮–୧୨ ଥର · ଦିନକୁ ୨ ସେଟ୍ · ସପ୍ତାହକୁ ୨ ଦିନ",
+  "5–10 reps":"୫–୧୦ ଥର", "8–12 reps · 2–3 sets/day · 2–3 days/week":"୮–୧୨ ଥର · ଦିନକୁ ୨–୩ ସେଟ୍ · ସପ୍ତାହକୁ ୨–୩ ଦିନ",
+  "15–20 min/day · at least 3–5 days/week":"ଦିନକୁ ୧୫–୨୦ ମିନିଟ୍ · ସପ୍ତାହକୁ ଅତି କମରେ ୩–୫ ଦିନ",
+  "20–30 min/day · at least 3–5 days/week":"ଦିନକୁ ୨୦–୩୦ ମିନିଟ୍ · ସପ୍ତାହକୁ ଅତି କମରେ ୩–୫ ଦିନ",
+  "1 minute":"୧ ମିନିଟ୍", "5–10 reps · 2–3 sets of 8–12 reps every 2nd day":"୫–୧୦ ଥର · ୮–୧୨ ଥରର ୨–୩ ସେଟ୍, ଦିନ ଛାଡ଼ି ଦିନ",
+  "3–5 times each side":"ପ୍ରତ୍ୟେକ ପାର୍ଶ୍ୱରେ ୩–୫ ଥର", "5–10 reps":"୫–୧୦ ଥର",
+  "5 minutes":"୫ ମିନିଟ୍", "20–30 min/day · at least 3–5 days/week":"ଦିନକୁ ୨୦–୩୦ ମିନିଟ୍ · ସପ୍ତାହକୁ ଅତି କମରେ ୩–୫ ଦିନ",
+  "3–5 reps · 5–10 reps/set · 2–3 sets/day · 2–3 days/week":"୩–୫ ଥର · ପ୍ରତି ସେଟ୍ ୫–୧୦ ଥର · ଦିନକୁ ୨–୩ ସେଟ୍ · ସପ୍ତାହକୁ ୨–୩ ଦିନ",
+  "5–10 reps":"୫–୧୦ ଥର", "15–30 sec · 3–5 times":"୧୫–୩୦ ସେକେଣ୍ଡ · ୩–୫ ଥର",
+  "Up to 5 steps with each leg":"ପ୍ରତ୍ୟେକ ପାଦରେ ୫ଟି ପଦକ୍ଷେପ ପର୍ଯ୍ୟନ୍ତ", "5–10 each side":"ପ୍ରତ୍ୟେକ ପାର୍ଶ୍ୱରେ ୫–୧୦ ଥର"
+};
+function exName(n){ return lang==='or' ? (EX_OR[n] || n) : n; }
+function exSets(s){ return lang==='or' ? (SET_OR[s] || s) : s; }
+
+function setLang(l){
+  lang = l;
+  document.title = `Multi-FrAME — ${t('brandsub')}`;
+  document.getElementById('lang-en').classList.toggle('active', l==='en');
+  document.getElementById('lang-or').classList.toggle('active', l==='or');
+  document.querySelectorAll('[data-i]').forEach(el=>{
+    el.textContent = t(el.getAttribute('data-i'));
+  });
+  render();
+}
+
+/* ---------------- state ---------------- */
+const state = {
+  role: null,
+  profile: {name:'', age:'', sex:'', height:'', weight:''},
+  // The full assessment UI remains intentionally detailed for the demo.
+  // Only four variables affect the final exercise recommendation:
+  // 1) safety concern, 2) serious cardiorespiratory concern,
+  // 3) functional independence, 4) TUG time.
+  safety: {s1:null,s2:null,s3:null,s4:null,s5:null},
+  conditions: {},
+  cardiac: {},
+  functionalIndependence: null,
+  tugReady: null,
+  tug: '',
+  completed: {},
+  overrideLevel: null,
+  overrideReason: '',
+};
+
+const CONDITION_KEYS = ['htn','dm','heart','stroke','resp','kidney','arth','cancer','dep'];
+const CONDITION_ICON = {htn:'💓',dm:'🩸',heart:'❤️',stroke:'🧠',resp:'🫁',kidney:'🫘',arth:'🦴',cancer:'🎗️',dep:'🌥️'};
+const CARDIAC_KEYS = ['mi','hf','angina','arrhythmia','other'];
+const CARDIAC_ICON = {mi:'💔',hf:'❤️‍🩹',angina:'⚡',arrhythmia:'📉',other:'🫀'};
+
+const CONFIG = {
+  version: 'MF-EP-1.2 (TUG exercise module — demo recommendation logic)',
+  tugThresholds: { level1: 30, level2: 20 }
+};
+
+/* ---------------- flow graph ---------------- */
+// Steps differ slightly for role, but core flow: welcome->profile->eligibility->safety->conditions->cardiac->tugintro->tugenter->processing->result->(prescription)
+const FLOW = ['welcome','profile','safety','conditions','cardiac','tugintro','tugenter','processing','result'];
+let screenIndex = 0;
+let history = ['welcome'];
+const TOTAL_STEPS = FLOW.length;
+
+function currentScreen(){ return history[history.length-1]; }
+function goTo(screen){ history.push(screen); render(); window.scrollTo(0,0);}
+function goBack(){
+  if(currentScreen()==='welcome'){ history=['home']; render(); window.scrollTo(0,0); return; }
+  if(history.length>1){ history.pop(); render(); window.scrollTo(0,0);}
+}
+function resetFlow(){ history=['home']; render(); }
+
+/* ---------------- classification engine ---------------- */
+function answerIsYes(v){ return v === 'yes'; }
+
+function safetyStatus(){
+  // Demo logic: Yes is a concern. No and Not sure are treated as no concern.
+  const s = state.safety;
+  if(Object.values(s).some(v=>v==='yes')) return 'RED';
+  return 'GREEN';
+}
+
+function hasSeriousCardiorespiratoryConcern(){
+  // Demo logic: only an explicit Yes counts as a concern.
+  // The detailed condition/cardiac UI remains visible, but these are
+  // deliberately collapsed into this single recommendation variable.
+  return CARDIAC_KEYS.some(k=>state.cardiac[k]==='yes') ||
+         state.conditions.heart === 'yes' ||
+         state.conditions.resp === 'yes';
+}
+
+function classify(){
+  const safety = safetyStatus();
+  if(safety === 'RED') return {status:'RED'};
+
+  const tug = parseFloat(state.tug);
+  if(!Number.isFinite(tug) || tug < 0) return {status:'AMBER'};
+
+  // Not sure is deliberately treated as No for recommendation logic.
+  const cardiorespiratoryConcern = hasSeriousCardiorespiratoryConcern();
+  const functionalIndependent = state.functionalIndependence === 'yes';
+
+  let level;
+  let reason;
+  if(tug >= CONFIG.tugThresholds.level1){
+    level = cardiorespiratoryConcern ? '1A' : '1B';
+    reason = cardiorespiratoryConcern
+      ? `TUG ${tug}s (≥30s) + cardiorespiratory concern`
+      : `TUG ${tug}s (≥30s) + no cardiorespiratory concern`;
+  } else if(tug >= CONFIG.tugThresholds.level2){
+    level = '2';
+    reason = `TUG ${tug}s (20–29s)`;
+  } else {
+    level = '3';
+    reason = `TUG ${tug}s (<20s)`;
+  }
+
+  return {
+    status:'GREEN', level, tug,
+    cardiorespiratoryConcern,
+    functionalIndependent,
+    reason
+  };
+}
+
+const TUG_IMG = (name) => `assets/tug/${name}`;
+
+/* Exercise library transcribed from the supplied English TUG exercise module.
+   Images are extracted from that DOCX into assets/tug/. */
+const EXLIB = {
+  '1A': {
+    warmup: [
+      {n:'Deep Breathing exercise', sets:'30 seconds', img:TUG_IMG('image1.gif')},
+      {n:'Arm circles', sets:'30 seconds · 8–12 reps', img:TUG_IMG('image2.gif')},
+    ],
+    strength: [
+      {n:'Glute Bridge', sets:'8–12 reps/set · 1–2×/day · 2×/week', img:TUG_IMG('image3.jpeg'), imgs:[TUG_IMG('image3.jpeg'),TUG_IMG('image4.png')]},
+      {n:'Back Extension', sets:'8–12 reps · hold 3 breaths', img:TUG_IMG('image5.png')},
+      {n:'Seated knee straightening (knee extension)', sets:'8–12 reps', img:TUG_IMG('image6.png'), imgs:[TUG_IMG('image6.png'),TUG_IMG('image7.png'),TUG_IMG('image8.jpeg')]},
+    ],
+    cooldown: [
+      {n:'Breathing exercise', sets:'10 breaths'},
+    ],
+    stretch: [
+      {n:'Neck stretch (Side)', sets:'15–30 sec · 1–2× each side', img:TUG_IMG('image9.png')},
+      {n:'Neck stretch (Diagonally looking towards the same side)', sets:'15–30 sec · 1–2× each side', img:TUG_IMG('image10.png')},
+      {n:'Hamstring, TA, and lower back stretch', sets:'15–30 sec · 1–2× per leg', img:TUG_IMG('image11.gif')},
+      {n:'Knee to opposite shoulder (Hip, ITB, piriformis) stretch', sets:'15–30 sec · 1–2× per leg', img:TUG_IMG('image12.png')},
+      {n:'Wrist stretch', sets:'15–30 sec · 1–2×', img:TUG_IMG('image13.jpeg'), imgs:[TUG_IMG('image13.jpeg'),TUG_IMG('image14.jpeg')]},
+    ]
+  },
+
+  '1B': {
+    aerobic: [
+      {n:'Normal pace walking', sets:'15–20 min/day · at least 3 days/week'}
+    ],
+    warmup: [
+      {n:'Deep Breathing exercise', sets:'30 seconds', img:TUG_IMG('image1.gif')},
+      {n:'Arm circles', sets:'30 seconds · 8–12 reps', img:TUG_IMG('image2.gif')},
+    ],
+    strength: [
+      {n:'Static Back Extension', sets:'8–12 reps · 2 sets/day · 2 days/week', img:TUG_IMG('image5.png')},
+      {n:'Small squats', sets:'5–10 reps', img:TUG_IMG('image15.png')},
+      {n:'Back leg raises', sets:'8–12 reps', img:TUG_IMG('image16.png'), imgs:[TUG_IMG('image16.png'),TUG_IMG('image17.jpeg'),TUG_IMG('image18.png')]},
+      {n:'Toe standing', sets:'8–12 reps', img:TUG_IMG('image19.png'), imgs:[TUG_IMG('image19.png'),TUG_IMG('image20.png')]},
+    ],
+    cooldown: [
+      {n:'Breathing exercise', sets:'10 breaths'},
+    ],
+    stretch: [
+      {n:'Neck stretch (Side)', sets:'15–30 sec · 1–2× each side', img:TUG_IMG('image9.png')},
+      {n:'Neck stretch (Diagonally looking towards the same side)', sets:'15–30 sec · 1–2× each side', img:TUG_IMG('image10.png')},
+      {n:'Hamstring, TA, and lower back stretch', sets:'15–30 sec · 1–2× per leg', img:TUG_IMG('image11.gif')},
+      {n:'Knee to opposite shoulder (Hip, ITB, piriformis) stretch', sets:'15–30 sec · 1–2× per leg', img:TUG_IMG('image12.png')},
+      {n:'Wrist stretch', sets:'15–30 sec · 1–2×', img:TUG_IMG('image13.jpeg'), imgs:[TUG_IMG('image13.jpeg'),TUG_IMG('image14.jpeg')]},
+    ]
+  },
+
+  '2': {
+    aerobic: [
+      {n:'Normal walking with an assistive device', sets:'15–20 min/day · at least 3–5 days/week'},
+      {n:'Normal walking without an assistive device', sets:'20–30 min/day · at least 3–5 days/week'},
+    ],
+    warmup: [
+      {n:'Deep Breathing exercise', sets:'30 seconds', img:TUG_IMG('image1.gif')},
+      {n:'March in place', sets:'1 minute', img:TUG_IMG('image21.jpeg')},
+    ],
+    strength: [
+      {n:'Sit to Stand', sets:'5–10 reps · 2–3 sets of 8–12 reps every 2nd day', img:TUG_IMG('image22.gif'), imgs:[TUG_IMG('image22.gif'),TUG_IMG('image23.jpeg'),TUG_IMG('image24.gif')]},
+      {n:'Bicep curls', sets:'5–10 reps', img:TUG_IMG('image25.jpeg'), imgs:[TUG_IMG('image25.jpeg'),TUG_IMG('image26.jpeg'),TUG_IMG('image27.jpeg')]},
+      {n:'Single Limb Stance with Arm raise', sets:'3–5 times each side', img:TUG_IMG('image28.png')},
+      {n:'2-point kneel', sets:'5–10 reps', img:TUG_IMG('image29.png')},
+    ],
+    cooldown: [
+      {n:'Breathing exercise', sets:'10 breaths'},
+    ],
+    stretch: [
+      {n:'Hamstring, TA and lower back stretch', sets:'15–30 sec · 1–2× per leg', img:TUG_IMG('image11.gif')},
+      {n:'Quadriceps stretch same stretch in prone lying', sets:'15–30 sec · 1–2× per leg', img:TUG_IMG('image30.png')},
+      {n:'Knee to opposite shoulder (Hip, ITB, piriformis) stretch', sets:'15–30 sec · 1–2× per leg', img:TUG_IMG('image12.png')},
+      {n:'Chest & shoulder stretch', sets:'15–30 sec · 1–2×', img:TUG_IMG('image31.gif')},
+      {n:'Neck stretch (Side)', sets:'15–30 sec · 1–2× each side', img:TUG_IMG('image9.png')},
+      {n:'Wrist stretch', sets:'15–30 sec · 1–2×', img:TUG_IMG('image13.jpeg'), imgs:[TUG_IMG('image13.jpeg'),TUG_IMG('image14.jpeg')]},
+    ]
+  },
+
+  '3': {
+    aerobic: [
+      {n:'Normal walking — warm-up', sets:'5 minutes'},
+      {n:'Brisk walking', sets:'20–30 min/day · at least 3–5 days/week'},
+      {n:'Normal walking — cool-down', sets:'5 minutes'},
+    ],
+    warmup: [
+      {n:'Deep Breathing exercise', sets:'30 seconds', img:TUG_IMG('image1.gif')},
+      {n:'Jog or march in place', sets:'1 minute', img:TUG_IMG('image32.png'), imgs:[TUG_IMG('image32.png'),TUG_IMG('image33.png')]},
+      {n:'Punching', sets:'1 minute', img:TUG_IMG('image34.png')},
+    ],
+    strength: [
+      {n:'Basic Squat', sets:'3–5 reps · 5–10 reps/set · 2–3 sets/day · 2–3 days/week', img:TUG_IMG('image35.png')},
+      {n:'Shoulder Overhead Press', sets:'5–10 reps', img:TUG_IMG('image36.png')},
+      {n:'Tree pose (Single leg balance)', sets:'15–30 sec · 3–5 times', img:TUG_IMG('image37.gif'), imgs:[TUG_IMG('image37.gif'),TUG_IMG('image38.png')]},
+      {n:'Forward Step up', sets:'Up to 5 steps with each leg', img:TUG_IMG('image39.png')},
+      {n:'Single-leg bridge', sets:'5–10 each side', img:TUG_IMG('image40.gif'), imgs:[TUG_IMG('image40.gif'),TUG_IMG('image41.jpeg')]},
+    ],
+    cooldown: [
+      {n:'Breathing exercise', sets:'10 breaths'},
+    ],
+    stretch: [
+      {n:'Hamstring, TA and lower back stretch', sets:'15–30 sec · 1–2× per leg', img:TUG_IMG('image11.gif')},
+      {n:'Quadriceps stretch same stretch in prone lying', sets:'15–30 sec · 1–2× per leg', img:TUG_IMG('image30.png')},
+      {n:'Knee to opposite shoulder (Hip, ITB, piriformis) stretch', sets:'15–30 sec · 1–2× per leg', img:TUG_IMG('image12.png')},
+      {n:'Chest & shoulder stretch', sets:'15–30 sec · 1–2×', img:TUG_IMG('image31.gif')},
+      {n:'Neck stretch (Side)', sets:'15–30 sec · 1–2× each side', img:TUG_IMG('image9.png')},
+      {n:'Wrist stretch', sets:'15–30 sec · 1–2×', img:TUG_IMG('image13.jpeg'), imgs:[TUG_IMG('image13.jpeg'),TUG_IMG('image14.jpeg')]},
+    ]
+  }
+};
+
+/* ---------------- UI builders ---------------- */
+function el(html){ const d=document.createElement('div'); d.innerHTML=html.trim(); return d.firstChild; }
+
+function ynButtons(currentVal, onSet){
+  const wrap = el(`<div class="yn"></div>`);
+  [['yes',t('yes'),'on-yes'],['no',t('no'),'on-no'],['unsure',t('unsure'),'on-unsure']].forEach(([val,label,cls])=>{
+    const b = el(`<button>${label}</button>`);
+    if(currentVal===val) b.classList.add(cls);
+    b.onclick = ()=>onSet(val);
+    wrap.appendChild(b);
+  });
+  return wrap;
+}
+
+function setProgress(){
+  const idx = FLOW.indexOf(currentScreen());
+  const pct = idx<0 ? 100 : Math.round(((idx+1)/TOTAL_STEPS)*100);
+  document.getElementById('progressbar').style.width = (currentScreen()==='home'?0:pct)+'%';
+  document.getElementById('steplabel').textContent = (currentScreen()==='home' || idx<0) ? '' : t('step', idx+1);
+  document.getElementById('backBtn').disabled = currentScreen()==='home';
+}
+
+function render(){
+  const root = document.getElementById('screenRoot');
+  root.innerHTML = '';
+  setProgress();
+  const screen = currentScreen();
+  const builders = {
+    home: renderHome, welcome: renderWelcome, profile: renderProfile,
+    ineligible: renderIneligible, safety: renderSafety, conditions: renderConditions,
+    cardiac: renderCardiac, tugintro: renderTugIntro, tugenter: renderTugEnter,
+    processing: renderProcessing, result: renderResult, prescription: renderPrescription,
+    finish: renderFinish, redscreen: renderRedScreen,
+    amberscreen: renderAmberScreen, progressview: renderProgressView,
+  };
+  (builders[screen] || renderWelcome)(root);
+}
+
+/* ---- Home ---- */
+function renderHome(root){
+  root.appendChild(el(`
+    <div class="screen">
+      <div class="eyebrow">${t('home_eyebrow')}</div>
+      <h1 class="q">${t('home_q')}</h1>
+      <div class="home-grid">
+        <div class="home-tile" id="t1"><div class="ic">👤</div><div class="lbl">${t('home_check')}</div></div>
+        <div class="home-tile" id="t2"><div class="ic">🏃</div><div class="lbl">${t('home_myex')}</div></div>
+        <div class="home-tile" id="t3"><div class="ic">📅</div><div class="lbl">${t('home_progress')}</div></div>
+        <div class="home-tile" id="t4"><div class="ic">👨‍⚕️</div><div class="lbl">${t('home_hcp')}</div></div>
+      </div>
+    </div>
+  `));
+  root.querySelector('#t1').onclick = ()=>{ history=['welcome']; render(); };
+  root.querySelector('#t2').onclick = ()=>{ if(state.role && classify().status==='GREEN'){history=['home','prescription'];} else {history=['welcome'];} render(); };
+  root.querySelector('#t3').onclick = ()=>{ history=['home','progressview']; render(); };
+  root.querySelector('#t4').onclick = ()=>{ state.role='hcp'; history=['welcome']; render(); };
+}
+
+/* ---- Welcome / role select ---- */
+function renderWelcome(root){
+  root.appendChild(el(`
+    <div class="screen">
+      <div class="eyebrow">${t('welcome_eyebrow')}</div>
+      <h1 class="q">${t('welcome_q')}</h1>
+      <p class="help">${t('welcome_help')}</p>
+      <button class="bigbtn" data-r="older"><span class="ic">🧓</span><span><div>${t('role_older')}</div><small>${t('role_older_sub')}</small></span></button>
+      <button class="bigbtn" data-r="caregiver"><span class="ic">🤝</span><span><div>${t('role_caregiver')}</div><small>${t('role_caregiver_sub')}</small></span></button>
+      <button class="bigbtn" data-r="hcp"><span class="ic">👨‍⚕️</span><span><div>${t('role_hcp')}</div><small>${t('role_hcp_sub')}</small></span></button>
+    </div>
+  `));
+  root.querySelectorAll('.bigbtn').forEach(b=>{
+    b.onclick = ()=>{ state.role = b.getAttribute('data-r'); goTo('profile'); };
+  });
+}
+
+/* ---- Profile ---- */
+function renderProfile(root){
+  const p = state.profile;
+  root.appendChild(el(`
+    <div class="screen">
+      <div class="eyebrow">${t('profile_eyebrow')}</div>
+      <h1 class="q">${t('profile_q')}</h1>
+      <p class="help">${t('profile_help')}</p>
+      <div class="field"><label>${t('lbl_name')}</label><input id="f-name" type="text" value="${p.name}"></div>
+      <div class="field"><label>${t('lbl_age')}</label><input id="f-age" type="number" inputmode="numeric" value="${p.age}"></div>
+      <div class="field"><label>${t('lbl_sex')}</label>
+        <select id="f-sex">
+          <option value="">—</option>
+          <option value="m" ${p.sex==='m'?'selected':''}>${t('sex_m')}</option>
+          <option value="f" ${p.sex==='f'?'selected':''}>${t('sex_f')}</option>
+          <option value="o" ${p.sex==='o'?'selected':''}>${t('sex_o')}</option>
+        </select>
+      </div>
+      <div class="field"><label>${t('lbl_height')}</label><input id="f-height" type="number" inputmode="decimal" value="${p.height}"></div>
+      <div class="field"><label>${t('lbl_weight')}</label><input id="f-weight" type="number" inputmode="decimal" value="${p.weight}"></div>
+      <div class="footer-cta">
+        <button class="primary-cta" id="continueBtn">${t('continue')} →</button>
+      </div>
+    </div>
+  `));
+  const check = ()=>{
+    root.querySelector('#continueBtn').disabled = !(root.querySelector('#f-age').value && root.querySelector('#f-height').value && root.querySelector('#f-weight').value);
+  };
+  ['f-name','f-age','f-sex','f-height','f-weight'].forEach(id=>{
+    root.querySelector('#'+id).addEventListener('input', check);
+    root.querySelector('#'+id).addEventListener('change', check);
+  });
+  check();
+  root.querySelector('#continueBtn').onclick = ()=>{
+    p.name = root.querySelector('#f-name').value;
+    p.age = root.querySelector('#f-age').value;
+    p.sex = root.querySelector('#f-sex').value;
+    p.height = root.querySelector('#f-height').value;
+    p.weight = root.querySelector('#f-weight').value;
+    if(parseInt(p.age) < 60){ goTo('ineligible'); return; }
+    goTo('safety');
+  };
+}
+
+function renderIneligible(root){
+  root.appendChild(el(`
+    <div class="screen">
+      <div class="bannerbox banner-amber">
+        <div class="ic">ℹ️</div>
+        <p><b>${t('ineligible_title')}</b><br>${t('ineligible_body')}</p>
+      </div>
+      <button class="ghost-cta" id="homeBtn">${t('back_home')}</button>
+    </div>
+  `));
+  root.querySelector('#homeBtn').onclick = ()=>{ history=['home']; render(); };
+}
+
+/* ---- Safety ---- */
+function renderSafety(root){
+  const s = state.safety;
+  const wrap = el(`
+    <div class="screen">
+      <div class="eyebrow">${t('safety_eyebrow')}</div>
+      <h1 class="q">${t('safety_q')}</h1>
+      <p class="help">${t('safety_help')}</p>
+      <div id="qlist"></div>
+      <div class="footer-cta"><button class="primary-cta" id="continueBtn">${t('continue')} →</button></div>
+    </div>
+  `);
+  root.appendChild(wrap);
+  const qs = [['s1',t('s1')],['s2',t('s2')],['s3',t('s3')],['s4',t('s4')],['s5',t('s5')]];
+  const qlist = wrap.querySelector('#qlist');
+  qs.forEach(([key,label])=>{
+    const card = el(`<div class="card"><div style="font-size:16px;font-weight:700;color:var(--teal-900);margin-bottom:10px;">${label}</div></div>`);
+    card.appendChild(ynButtons(s[key], v=>{ s[key]=v; render(); }));
+    qlist.appendChild(card);
+  });
+  const allAnswered = Object.values(s).every(v=>v!==null);
+  wrap.querySelector('#continueBtn').disabled = !allAnswered;
+  wrap.querySelector('#continueBtn').onclick = ()=>{
+    const status = safetyStatus();
+    if(status==='RED'){ goTo('redscreen'); return; }
+    goTo('conditions');
+  };
+}
+
+function renderRedScreen(root){
+  root.appendChild(el(`
+    <div class="screen">
+      <div class="bannerbox banner-red">
+        <div class="ic">🛑</div>
+        <p><b>${t('red_title')}</b><br>${t('red_body')}</p>
+      </div>
+      <div class="card">${state.role==='hcp' ? t('red_action_hcp') : t('red_action_patient')}</div>
+      <button class="ghost-cta" id="homeBtn">${t('back_home')}</button>
+    </div>
+  `));
+  root.querySelector('#homeBtn').onclick = ()=>{ history=['home']; render(); };
+}
+
+function renderAmberScreen(root){
+  root.appendChild(el(`
+    <div class="screen">
+      <div class="bannerbox banner-amber">
+        <div class="ic">⚠️</div>
+        <p><b>${t('professional_review_title')}</b><br>${t('professional_review_body')}</p>
+      </div>
+      <button class="ghost-cta" id="homeBtn">${t('back_home')}</button>
+    </div>
+  `));
+  root.querySelector('#homeBtn').onclick = ()=>{ history=['home']; render(); };
+}
+
+/* ---- Conditions (MAQ-PC style) ---- */
+function renderConditions(root){
+  const wrap = el(`
+    <div class="screen">
+      <div class="eyebrow">${t('cond_eyebrow')}</div>
+      <h1 class="q">${t('cond_q')}</h1>
+      <p class="help">${t('cond_help')}</p>
+      <div id="clist"></div>
+      <div class="footer-cta"><button class="primary-cta" id="continueBtn">${t('continue')} →</button></div>
+    </div>
+  `);
+  root.appendChild(wrap);
+  const clist = wrap.querySelector('#clist');
+  CONDITION_KEYS.forEach(k=>{
+    const card = el(`<div class="condcard"><div class="ic">${CONDITION_ICON[k]}</div><div class="lbl">${t('cond_'+k)}</div></div>`);
+    card.appendChild(ynButtons(state.conditions[k], v=>{ state.conditions[k]=v; render(); }));
+    clist.appendChild(card);
+  });
+  if(CONDITION_KEYS.some(k=>state.conditions[k]==='unsure')){
+    const note = el(`<div class="bannerbox banner-amber"><div class="ic">ℹ️</div><p>${t('unsure_note')}</p></div>`);
+    clist.appendChild(note);
+  }
+  const allAnswered = CONDITION_KEYS.every(k=>state.conditions[k]);
+  wrap.querySelector('#continueBtn').disabled = !allAnswered;
+  wrap.querySelector('#continueBtn').onclick = ()=> goTo('cardiac');
+}
+
+/* ---- Cardiac ---- */
+function renderCardiac(root){
+  const wrap = el(`
+    <div class="screen">
+      <div class="eyebrow">${t('cardiac_eyebrow')}</div>
+      <h1 class="q">${t('cardiac_q')}</h1>
+      <p class="help">${t('cardiac_help')}</p>
+      <div id="clist"></div>
+      <div class="footer-cta"><button class="primary-cta" id="continueBtn">${t('continue')} →</button></div>
+    </div>
+  `);
+  root.appendChild(wrap);
+  const clist = wrap.querySelector('#clist');
+  CARDIAC_KEYS.forEach(k=>{
+    const card = el(`<div class="condcard"><div class="ic">${CARDIAC_ICON[k]}</div><div class="lbl">${t('card_'+k)}</div></div>`);
+    card.appendChild(ynButtons(state.cardiac[k], v=>{ state.cardiac[k]=v; render(); }));
+    clist.appendChild(card);
+  });
+  // Additional functional-independence variable used by the demo recommendation summary.
+  const fcard = el(`<div class="condcard"><div class="ic">🚶</div><div class="lbl">${t('functional_independence_q')}</div></div>`);
+  fcard.appendChild(ynButtons(state.functionalIndependence, v=>{ state.functionalIndependence=v; render(); }));
+  clist.appendChild(fcard);
+
+  const allAnswered = CARDIAC_KEYS.every(k=>state.cardiac[k]) && !!state.functionalIndependence;
+  wrap.querySelector('#continueBtn').disabled = !allAnswered;
+  wrap.querySelector('#continueBtn').onclick = ()=> goTo('tugintro');
+}
+
+/* ---- TUG intro ---- */
+function renderTugIntro(root){
+  root.appendChild(el(`
+    <div class="screen">
+      <div class="eyebrow">${t('tug_intro_eyebrow')}</div>
+      <h1 class="q">${t('tug_intro_q')}</h1>
+      <p class="help">${t('tug_intro_help')}</p>
+      <div class="tugflow">
+        <div class="tugstep">🪑<span>${t('tug1')}</span></div><div class="tugarrow">→</div>
+        <div class="tugstep">🧍<span>${t('tug2')}</span></div><div class="tugarrow">→</div>
+        <div class="tugstep">🚶<span>${t('tug3')}</span></div><div class="tugarrow">→</div>
+        <div class="tugstep">↩️<span>${t('tug4')}</span></div><div class="tugarrow">→</div>
+        <div class="tugstep">🪑<span>${t('tug5')}</span></div>
+      </div>
+      <button class="audiobtn" id="playAudio">🔊 ${t('listen')}</button>
+      <div class="bannerbox banner-info">
+        <div class="ic">🤝</div>
+        <p><b>${t('tug_supervise_title')}</b><br>${t('tug_supervise_body')}</p>
+      </div>
+      <div class="choicerow">
+        <button class="bigbtn btn-yes" id="btnReady">${t('ready')}</button>
+        <button class="bigbtn btn-unsure" id="btnHelp">${t('need_help')}</button>
+      </div>
+    </div>
+  `));
+  root.querySelector('#playAudio').onclick = ()=>speak(t('tug_intro_help'));
+  root.querySelector('#btnReady').onclick = ()=>{ state.tugReady='ready'; goTo('tugenter'); };
+  root.querySelector('#btnHelp').onclick = ()=>{ state.tugReady='help'; goTo('tugenter'); };
+}
+
+function renderTugEnter(root){
+  root.appendChild(el(`
+    <div class="screen">
+      <div class="eyebrow">${t('tug_enter_eyebrow')}</div>
+      <h1 class="q">${t('tug_enter_q')}</h1>
+      <p class="help">${t('tug_enter_help')}</p>
+      <div class="field"><label>${t('lbl_tug')}</label>
+        <input id="f-tug" type="number" inputmode="decimal" value="${state.tug}" placeholder="14.6">
+        <div class="unit">${t('lbl_tug')}</div>
+      </div>
+      <div class="footer-cta"><button class="primary-cta" id="continueBtn">${t('continue')} →</button></div>
+    </div>
+  `));
+  const inp = root.querySelector('#f-tug');
+  const btn = root.querySelector('#continueBtn');
+  const check=()=>{ btn.disabled = !inp.value; };
+  inp.addEventListener('input', check); check();
+  btn.onclick = ()=>{ state.tug = inp.value; goTo('processing'); setTimeout(()=>{ afterProcessing(); }, 900); };
+}
+
+function renderProcessing(root){
+  root.appendChild(el(`
+    <div class="screen" style="text-align:center;padding-top:60px;">
+      <div style="font-size:52px;margin-bottom:18px;">⚙️</div>
+      <h1 class="q" style="font-size:20px;">${t('processing_title')}</h1>
+      <p class="help">${t('processing_sub')}</p>
+    </div>
+  `));
+}
+function afterProcessing(){
+  const res = classify();
+  if(res.status==='RED'){ history[history.length-1]='redscreen'; render(); return; }
+  if(res.status==='AMBER'){ history[history.length-1]='amberscreen'; render(); return; }
+  history[history.length-1] = 'result';
+  render();
+}
+
+/* ---- Result ---- */
+function levelBlurb(level, res){
+  const map = {
+    '1A': t('level_1a_blurb', res.tug),
+    '1B': t('level_1b_blurb', res.tug),
+    '2': t('level_2_blurb', res.tug),
+    '3': t('level_3_blurb', res.tug)
+  };
+  return map[level] || '';
+}
+
+function renderResult(root){
+  const res = classify();
+  const level = state.overrideLevel || res.level;
+  const isHcp = state.role==='hcp';
+  const wrap = el(`
+    <div class="screen">
+      <div class="levelhero">
+        <div class="eyebrow">${t('result_eyebrow')}</div>
+        <div style="font-size:14px;opacity:.85;">${t('result_title')}</div>
+        <div class="big">Level ${level}</div>
+        <p>${levelBlurb(level, res)}</p>
+      </div>
+      <div id="hcpBlock"></div>
+      <button class="primary-cta" id="startBtn">▶ ${t('start_exercises')}</button>
+      <button class="ghost-cta" id="listBtn">📖 ${t('view_exercises')}</button>
+      <button class="ghost-cta" id="hcpBtn">👨‍⚕️ ${t('show_hcp')}</button>
+    </div>
+  `);
+  root.appendChild(wrap);
+  if(isHcp){
+    const p = state.profile;
+    const bmi = (p.height && p.weight) ? (p.weight/Math.pow(p.height/100,2)).toFixed(1) : '—';
+    const block = el(`
+      <div class="card">
+        <div class="eyebrow">${t('hcp_result_title')}</div>
+        <div class="kv"><span>${t('age_label')}</span><b>${p.age}</b></div>
+        <div class="kv"><span>${t('sex_label')}</span><b>${p.sex ? t(p.sex==='m'?'sex_m':p.sex==='f'?'sex_f':'sex_o') : '—'}</b></div>
+        <div class="kv"><span>${t('height_label')}</span><b>${p.height} cm</b></div>
+        <div class="kv"><span>${t('weight_label')}</span><b>${p.weight} kg</b></div>
+        <div class="kv"><span>${t('bmi_label')}</span><b>${bmi} kg/m²</b></div>
+        <div class="kv"><span>${t('tug_label')}</span><b>${res.tug} s</b></div>
+        <div class="kv"><span>${t('cardiorespiratory_label')}</span><b>${res.cardiorespiratoryConcern?t('yes'):t('no')}</b></div>
+        <div class="kv"><span>${t('independent_mobility_label')}</span><b>${res.functionalIndependent?t('yes'):t('no')}</b></div>
+        <div class="kv"><span>${t('algorithm_version_label')}</span><b>${CONFIG.version}</b></div>
+      </div>
+      <div class="card">
+        <div class="eyebrow">${t('reason_title')}</div>
+        <div class="kv"><span>${t('classification_label')}</span><b>${res.reason}</b></div>
+        <div class="kv"><span>${t('cardiorespiratory_criterion_label')}</span><b>${res.cardiorespiratoryConcern?t('yes'):t('no')}</b></div>
+        <div class="kv"><span>${t('functional_independence_label')}</span><b>${res.functionalIndependent?t('yes'):t('no')}</b></div>
+      </div>
+      <div style="display:flex;gap:12px;">
+        <button class="ghost-cta" id="acceptBtn" style="flex:1;">${t('accept_btn')}</button>
+        <button class="ghost-cta" id="overrideBtn" style="flex:1;">${t('override_btn')}</button>
+      </div>
+    `);
+    wrap.querySelector('#hcpBlock').appendChild(block);
+    wrap.querySelector('#acceptBtn').onclick = ()=>{ alert(t('recommendation_logged')); };
+    wrap.querySelector('#overrideBtn').onclick = ()=>{
+      const reason = prompt(t('override_prompt'));
+      const newLevel = prompt(t('override_level_prompt'), level);
+      if(newLevel){ state.overrideLevel = newLevel.toUpperCase(); state.overrideReason = reason||''; render(); }
+    };
+  }
+  wrap.querySelector('#startBtn').onclick = ()=>goTo('prescription');
+  wrap.querySelector('#listBtn').onclick = ()=>goTo('prescription');
+  wrap.querySelector('#hcpBtn').onclick = ()=>{ state.role='hcp'; render(); };
+}
+
+/* ---- Prescription / today's programme ---- */
+function categoryLabel(cat){ return {warmup:t('warmup'),strength:t('strength'),balance:t('balance'),stretch:t('stretch'),aerobic:t('aerobic'),cooldown:t('cooldown')}[cat]; }
+function renderPrescription(root){
+  const res = classify();
+  const level = state.overrideLevel || res.level || '2';
+  const lib = EXLIB[level] || EXLIB['2'];
+  const wrap = el(`
+    <div class="screen">
+      <div class="eyebrow">${t('programme_eyebrow')} · Level ${level}</div>
+      <h1 class="q">${t('programme_q')}</h1>
+      <div id="exlist"></div>
+      <button class="primary-cta" id="finishBtn">${t('completed')} ✓</button>
+    </div>
+  `);
+  root.appendChild(wrap);
+  const list = wrap.querySelector('#exlist');
+  let num = 1;
+  Object.entries(lib).forEach(([cat, items])=>{
+    items.forEach(ex=>{
+      const id = cat+'-'+ex.n;
+      const item = el(`
+        <div class="listing-item">
+          <div class="num">${num++}</div>
+          <div class="body"><b>${exName(ex.n)}</b><span>${categoryLabel(cat)} · ${exSets(ex.sets)}</span>${(ex.imgs || (ex.img ? [ex.img] : [])).length ? `<div class="exercise-media">${(ex.imgs || [ex.img]).map(src=>`<img src="${src}" alt="${exName(ex.n)}" loading="lazy">`).join('')}</div>` : ''}</div>
+          <button class="playbtn" title="${t('watch')}">▶</button>
+          <div class="donebox ${state.completed[id]?'checked':''}">${state.completed[id]?'✓':''}</div>
+        </div>
+      `);
+      item.querySelector('.playbtn').onclick = ()=>speak(exName(ex.n));
+      item.querySelector('.donebox').onclick = (e)=>{
+        state.completed[id] = !state.completed[id];
+        e.target.classList.toggle('checked');
+        e.target.textContent = state.completed[id] ? '✓' : '';
+      };
+      list.appendChild(item);
+    });
+  });
+  wrap.querySelector('#finishBtn').onclick = ()=> goTo('finish');
+}
+
+function renderFinish(root){
+  root.appendChild(el(`
+    <div class="screen" style="text-align:center;padding-top:30px;">
+      <div style="font-size:56px;">🎉</div>
+      <h1 class="q">${t('finish_title')}</h1>
+      <p class="help">${t('finish_body')}</p>
+      <button class="primary-cta" id="homeBtn">${t('back_home')}</button>
+    </div>
+  `));
+  root.querySelector('#homeBtn').onclick = ()=>{ history=['home']; render(); };
+}
+
+function renderProgressView(root){
+  const res = classify();
+  const level = state.overrideLevel || res.level || '—';
+  const doneCount = Object.values(state.completed).filter(Boolean).length;
+  const totalCount = Object.keys(state.completed).length || 1;
+  root.appendChild(el(`
+    <div class="screen">
+      <div class="eyebrow">${t('home_progress')}</div>
+      <h1 class="q">${t('progress_level')} ${level}</h1>
+      <div class="card">
+        <div class="kv"><span>${t('latest_tug')}</span><b>${state.tug || '—'} s</b></div>
+        <div class="kv"><span>${t('exercises_today')}</span><b>${doneCount} / ${totalCount}</b></div>
+        <div class="kv"><span>${t('algorithm_version_label')}</span><b>${CONFIG.version}</b></div>
+      </div>
+      <button class="ghost-cta" id="homeBtn">${t('back_home')}</button>
+    </div>
+  `));
+  root.querySelector('#homeBtn').onclick = ()=>{ history=['home']; render(); };
+}
+
+/* ---------------- audio (browser TTS, English/Odia best-effort) ---------------- */
+function speak(text){
+  try{
+    if(!('speechSynthesis' in window)) return;
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang==='or' ? 'or-IN' : 'en-IN';
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+/* ---------------- boot ---------------- */
+history = ['home'];
+render();
+</script>
+</body>
+</html>
